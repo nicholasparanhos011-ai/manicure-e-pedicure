@@ -759,26 +759,34 @@ body.booking-page {
     .site-header {
         width: min(100% - 32px, 1180px);
         height: auto;
-        min-height: 78px;
-        align-items: center;
+        min-height: 0;
+        padding: 14px 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
     }
 
     .brand {
-        max-width: 120px;
+        max-width: none;
         line-height: 1.1;
-        font-size: 1.05rem;
+        font-size: 1.2rem;
+    }
+
+    nav {
+        width: 100%;
     }
 
     nav ul {
-        gap: 8px;
+        justify-content: space-between;
+        gap: 6px;
     }
 
     nav a {
-        font-size: 0.76rem;
+        font-size: 0.84rem;
     }
 
-    nav li:nth-child(3) {
-        display: none;
+    .hero nav a.nav-booking {
+        padding: 8px 11px;
     }
 
     .booking-main {
@@ -798,7 +806,7 @@ body.booking-page {
 
     .hero-content {
         width: min(100% - 32px, 1180px);
-        min-height: calc(100svh - 78px);
+        min-height: 0;
         grid-template-columns: 1fr;
         align-content: center;
         gap: 28px;
@@ -812,7 +820,8 @@ body.booking-page {
 
     .hero-description {
         margin-top: 20px;
-        font-size: 0.95rem;
+        font-size: 1rem;
+        line-height: 1.65;
     }
 
     .hero-button {
@@ -820,14 +829,14 @@ body.booking-page {
     }
 
     .hero-image {
-        width: 72%;
-        max-width: 290px;
+        width: min(86%, 360px);
+        max-width: 360px;
         margin: 0 auto;
         justify-content: center;
     }
 
     .image-frame {
-        max-height: 300px;
+        max-height: 380px;
         border-width: 7px;
     }
 
@@ -838,12 +847,13 @@ body.booking-page {
 
 @media (max-width: 480px) {
     .secao-branca .caixa {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         padding: 36px 20px;
     }
 
     .secao-branca .caixa img {
-        height: 320px;
+        height: auto;
+        aspect-ratio: 1;
     }
 }
 
