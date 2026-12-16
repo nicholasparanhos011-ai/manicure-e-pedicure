@@ -289,16 +289,12 @@ app.get("/api/auth/me", async (req, res) => {
 });
 
 app.post("/api/auth/logout", (req, res) => {
-    if (rejectCrossOrigin(req, res)) {
-        return;
-    }
-
     const token = readSessionToken(req);
     if (/^[A-Za-z0-9_-]{43}$/.test(token)) {
         pool.query("DELETE FROM site_sessions WHERE token_hash = $1", [hashToken(token)])
             .then(() => {
                 clearSessionCookie(res);
-                res.redirect("/login.html");
+                res.redirect(303, "/login.html");
             })
             .catch((error) => {
                 console.error("Falha ao encerrar sessão:", error.message);
@@ -308,7 +304,7 @@ app.post("/api/auth/logout", (req, res) => {
     }
 
     clearSessionCookie(res);
-    res.redirect("/login.html");
+    res.redirect(303, "/login.html");
 });
 
 app.get("/login.html", async (req, res) => {
