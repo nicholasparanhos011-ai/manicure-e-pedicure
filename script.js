@@ -1,13 +1,16 @@
 const slides = [
-    { src: "unhaas.jpg", alt: "Mãos com unhas francesinhas feitas no Cantinho da Ingrid" },
-    { src: "un.jpg", alt: "Modelo de unhas feito no Cantinho da Ingrid" },
-    { src: "mao.jpg", alt: "Modelo de manicure" },
-    { src: "maaa.webp", alt: "Modelo de unhas decoradas" },
-    { src: "images.jpg", alt: "Modelo de manicure" },
-    { src: "images (1).jpg", alt: "Modelo de unhas" },
-    { src: "images (2).jpg", alt: "Modelo de unhas" },
-    { src: "images (3).jpg", alt: "Modelo de unhas" },
-    { src: "images (4).jpg", alt: "Modelo de unhas" }
+    { src: "WhatsApp Image 2026-12-14 at 08.49.29.jpeg", alt: "Pedicure com esmalte vermelho" },
+    { src: "WhatsApp Image 2026-12-14 at 08.49.15.jpeg", alt: "Pedicure com esmalte roxo" },
+    { src: "WhatsApp Image 2026-12-14 at 08.48.57.jpeg", alt: "Pedicure com esmalte rosa" },
+    { src: "WhatsApp Image 2026-12-14 at 08.48.43.jpeg", alt: "Pedicure com esmalte branco" },
+    { src: "WhatsApp Image 2026-12-14 at 08.48.29.jpeg", alt: "Manicure com esmalte roxo" },
+    { src: "WhatsApp Image 2026-12-14 at 08.48.16.jpeg", alt: "Manicure com esmalte azul claro" },
+    { src: "WhatsApp Image 2026-12-14 at 08.48.03.jpeg", alt: "Manicure com esmalte rosa" },
+    { src: "WhatsApp Image 2026-12-14 at 08.47.51.jpeg", alt: "Manicure com esmalte branco" },
+    { src: "WhatsApp Image 2026-12-14 at 08.32.22.jpeg", alt: "Pedicure com esmalte azul claro" },
+    { src: "WhatsApp Image 2026-12-13 at 21.04.26.jpeg", alt: "Pedicure com esmalte branco" },
+    { src: "WhatsApp Image 2026-12-13 at 21.04.02.jpeg", alt: "Manicure com esmalte azul turquesa" },
+    { src: "WhatsApp Image 2026-12-13 at 21.03.57.jpeg", alt: "Manicure com esmalte rosa claro" }
 ];
 
 const image = document.querySelector(".image-frame img");

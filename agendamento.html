@@ -17,6 +17,11 @@
                 <li><a href="index.html#modelos">Modelos</a></li>
                 <li><a href="index.html#precos">Preços</a></li>
                 <li><a class="active" href="agendamento.html" aria-current="page">Agendamento</a></li>
+                <li>
+                    <form action="/api/auth/logout" method="post">
+                        <button class="nav-logout" type="submit">Sair</button>
+                    </form>
+                </li>
             </ul>
         </nav>
     </header>
@@ -25,7 +30,7 @@
         <section class="booking-intro" aria-labelledby="booking-title">
             <p class="eyebrow">Seu momento de cuidado</p>
             <h1 id="booking-title">Agende seu horário <span class="title-diamond" aria-hidden="true">◇</span></h1>
-            <p>Entre em contato pelo WhatsApp para escolher o melhor horário. Será um prazer atender você!</p>
+            <p>Escolha o modelo, o dia e o horário. Seu pedido será preparado para enviar pelo WhatsApp.</p>
         </section>
 
         <section class="booking-details" aria-label="Informações de atendimento">
@@ -47,12 +52,43 @@
             </article>
         </section>
 
-        <a class="contact-button booking-button" href="https://wa.me/5511976220187?text=Oi%2C%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener noreferrer">
-            <span class="button-diamond" aria-hidden="true">◇</span>
-            Agendar pelo WhatsApp
-            <span class="button-arrow" aria-hidden="true">→</span>
-            <span class="button-diamond" aria-hidden="true">✧</span>
-        </a>
+        <form class="booking-form" id="booking-form">
+            <div class="booking-field">
+                <label for="booking-model">Modelo ou serviço</label>
+                <select id="booking-model" name="model" required>
+                    <option value="">Escolha um modelo ou serviço</option>
+                    <option value="pedicure-vermelho">Pedicure — esmalte vermelho</option>
+                    <option value="pedicure-roxo">Pedicure — esmalte roxo</option>
+                    <option value="pedicure-rosa">Pedicure — esmalte rosa</option>
+                    <option value="pedicure-branco-intenso">Pedicure — esmalte branco</option>
+                    <option value="manicure-roxo">Manicure — esmalte roxo</option>
+                    <option value="manicure-azul-claro">Manicure — esmalte azul claro</option>
+                    <option value="manicure-rosa">Manicure — esmalte rosa</option>
+                    <option value="manicure-branco">Manicure — esmalte branco</option>
+                    <option value="pedicure-azul-claro">Pedicure — esmalte azul claro</option>
+                    <option value="pedicure-branco">Pedicure — esmalte branco suave</option>
+                    <option value="manicure-azul-turquesa">Manicure — esmalte azul turquesa</option>
+                    <option value="manicure-rosa-claro">Manicure — esmalte rosa claro</option>
+                    <option value="cuticula-pes-maos">Tirar cutícula dos pés e das mãos — R$ 50,00</option>
+                    <option value="outro">Outro modelo ou serviço</option>
+                </select>
+            </div>
+            <div class="booking-field">
+                <label for="booking-date">Dia</label>
+                <input id="booking-date" name="date" type="date" required>
+            </div>
+            <div class="booking-field">
+                <label for="booking-time">Horário</label>
+                <input id="booking-time" name="time" type="time" min="09:00" max="18:00" required>
+            </div>
+            <button class="contact-button booking-button" type="submit">
+                <span class="button-diamond" aria-hidden="true">◇</span>
+                Agendar pelo WhatsApp
+                <span class="button-arrow" aria-hidden="true">→</span>
+                <span class="button-diamond" aria-hidden="true">✧</span>
+            </button>
+        </form>
     </main>
+    <script src="agendamento.js"></script>
 </body>
 </html>

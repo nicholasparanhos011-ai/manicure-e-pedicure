@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Entrar - Cantinho da Ingrid</title>
+</head>
+<body class="auth-page">
+    <main class="auth-main">
+        <a class="auth-brand" href="/login.html">Cantinho da <span>Ingrid</span></a>
+        <section class="auth-card" aria-labelledby="auth-title">
+            <p class="eyebrow">Seu momento de cuidado</p>
+            <h1 id="auth-title">Entre ou crie sua conta</h1>
+            <p class="auth-intro">Entre para conhecer os modelos e agendar seu horário.</p>
+
+            <div class="auth-switch" aria-label="Escolha entrar ou criar conta">
+                <button class="auth-tab" type="button" data-auth-mode="login" aria-pressed="true">Entrar</button>
+                <button class="auth-tab" type="button" data-auth-mode="register" aria-pressed="false">Criar conta</button>
+            </div>
+
+            <p class="auth-feedback" id="auth-feedback" aria-live="polite"></p>
+
+            <form class="auth-form" data-auth-form="login">
+                <div class="auth-field">
+                    <label for="login-username">Nome de usuário</label>
+                    <input id="login-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]+" required>
+                </div>
+                <div class="auth-field">
+                    <label for="login-password">Senha</label>
+                    <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+                </div>
+                <button class="contact-button auth-submit" type="submit">Entrar</button>
+            </form>
+
+            <form class="auth-form" data-auth-form="register" hidden>
+                <div class="auth-field">
+                    <label for="register-username">Nome de usuário</label>
+                    <input id="register-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]+" required>
+                    <small>Use de 3 a 30 letras, números, pontos, hífens ou sublinhados.</small>
+                </div>
+                <div class="auth-field">
+                    <label for="register-password">Senha</label>
+                    <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+                    <small>Use pelo menos 12 caracteres.</small>
+                </div>
+                <div class="auth-field">
+                    <label for="register-password-confirm">Confirme a senha</label>
+                    <input id="register-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+                </div>
+                <button class="contact-button auth-submit" type="submit">Criar conta</button>
+            </form>
+
+            <p class="auth-note">Guarde sua senha com cuidado. Como a conta não usa e-mail nem telefone, não será possível redefini-la se você esquecê-la.</p>
+        </section>
+    </main>
+    <script src="auth-ui.js"></script>
+</body>
+</html>

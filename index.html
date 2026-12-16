@@ -20,6 +20,11 @@
                     <li><a href="#modelos">Modelos</a></li>
                     <li><a href="#precos">Preços</a></li>
                     <li><a class="nav-booking" href="agendamento.html">Agendar</a></li>
+                    <li>
+                        <form action="/api/auth/logout" method="post">
+                            <button class="nav-logout" type="submit">Sair</button>
+                        </form>
+                    </li>
                 </ul>
             </nav>
         </header>
@@ -45,7 +50,7 @@
 
             <div class="hero-image">
                 <div class="image-frame" role="region" aria-label="Galeria de modelos de unhas">
-                    <img src="unhaas.jpg" alt="Mãos com unhas francesinhas feitas no Cantinho da Ingrid">
+                    <img src="WhatsApp Image 2026-12-14 at 08.49.29.jpeg" alt="Pedicure com esmalte vermelho">
                     <div class="carousel-controls">
                         <button class="carousel-arrow" type="button" data-direction="-1" aria-label="Imagem anterior">‹</button>
                         <div class="carousel-dots" aria-label="Escolher imagem"></div>
@@ -56,29 +61,105 @@
         </div>
     </section>
 
-   <section id="modelos" class="secao-branca">
-    <div class="caixa">
-       
-<h3 class="essas">modelos de <span class="title-accent">unhas</span><span class="title-diamond" aria-hidden="true">◇</span></h3>
-
-<img src="un.jpg" alt="">
-<img src="mao.jpg" alt="">
-<img src="maaa.webp" alt="">
-<img src="images (1).jpg" alt="">
-<img src="images (2).jpg" alt="">
-<img src="images (3).jpg" alt="">
-<img src="images (4).jpg" alt="">
-<img src="unhaas.jpg" alt="">
-
-<a class="contact-button models-prices-button" href="#precos">
-    <span class="button-diamond" aria-hidden="true">◇</span>
-    Ver preços
-    <span class="button-arrow" aria-hidden="true">→</span>
-    <span class="button-diamond" aria-hidden="true">✧</span>
-</a>
-
-    </div>
-</section>
+    <section id="modelos" class="secao-branca">
+        <div class="caixa">
+            <h3 class="essas">modelos de <span class="title-accent">unhas</span><span class="title-diamond" aria-hidden="true">◇</span></h3>
+            <a class="model-card" href="agendamento.html?modelo=pedicure-vermelho">
+                <img src="WhatsApp Image 2026-12-14 at 08.49.29.jpeg" alt="Pedicure com esmalte vermelho">
+                <span class="model-card-caption">
+                    <strong>Pedicure vermelho</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=pedicure-roxo">
+                <img src="WhatsApp Image 2026-12-14 at 08.49.15.jpeg" alt="Pedicure com esmalte roxo">
+                <span class="model-card-caption">
+                    <strong>Pedicure roxo</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=pedicure-rosa">
+                <img src="WhatsApp Image 2026-12-14 at 08.48.57.jpeg" alt="Pedicure com esmalte rosa">
+                <span class="model-card-caption">
+                    <strong>Pedicure rosa</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=pedicure-branco-intenso">
+                <img src="WhatsApp Image 2026-12-14 at 08.48.43.jpeg" alt="Pedicure com esmalte branco">
+                <span class="model-card-caption">
+                    <strong>Pedicure branco</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=manicure-roxo">
+                <img src="WhatsApp Image 2026-12-14 at 08.48.29.jpeg" alt="Manicure com esmalte roxo">
+                <span class="model-card-caption">
+                    <strong>Manicure roxo</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=manicure-azul-claro">
+                <img src="WhatsApp Image 2026-12-14 at 08.48.16.jpeg" alt="Manicure com esmalte azul claro">
+                <span class="model-card-caption">
+                    <strong>Manicure azul claro</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=manicure-rosa">
+                <img src="WhatsApp Image 2026-12-14 at 08.48.03.jpeg" alt="Manicure com esmalte rosa">
+                <span class="model-card-caption">
+                    <strong>Manicure rosa</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=manicure-branco">
+                <img src="WhatsApp Image 2026-12-14 at 08.47.51.jpeg" alt="Manicure com esmalte branco">
+                <span class="model-card-caption">
+                    <strong>Manicure branco</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=pedicure-azul-claro">
+                <img src="WhatsApp Image 2026-12-14 at 08.32.22.jpeg" alt="Pedicure com esmalte azul claro">
+                <span class="model-card-caption">
+                    <strong>Pedicure azul claro</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=pedicure-branco">
+                <img src="WhatsApp Image 2026-12-13 at 21.04.26.jpeg" alt="Pedicure com esmalte branco suave">
+                <span class="model-card-caption">
+                    <strong>Pedicure branco suave</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=manicure-azul-turquesa">
+                <img src="WhatsApp Image 2026-12-13 at 21.04.02.jpeg" alt="Manicure com esmalte azul turquesa">
+-.                <span class="model-card-caption">
+                    <strong>Manicure azul turquesa</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <a class="model-card" href="agendamento.html?modelo=manicure-rosa-claro">
+                <img src="WhatsApp Image 2026-12-13 at 21.03.57.jpeg" alt="Manicure com esmalte rosa claro">
+                <span class="model-card-caption">
+                    <strong>Manicure rosa claro</strong>
+                    <span>Agendar esse modelo <span aria-hidden="true">→</span></span>
+                </span>
+            </a>
+            <div class="models-extra-service">
+                <h4>Outro serviço</h4>
+                <p>Tirar cutícula dos pés e das mãos — R$ 50,00</p>
+            </div>
+            <a class="contact-button models-prices-button" href="#precos">
+                <span class="button-diamond" aria-hidden="true">◇</span>
+                Ver preços
+                <span class="button-arrow" aria-hidden="true">→</span>
+                <span class="button-diamond" aria-hidden="true">✧</span>
+            </a>
+        </div>
+    </section>
 
 <footer id="precos" class="price-section">
     <div class="price-content">
@@ -97,6 +178,10 @@
                 <h3>Mão e pé</h3>
                 <p class="price-value">R$ 60,00</p>
             </article>
+            <article class="price-card">
+                <h3>Cutícula (mão e pé)</h3>
+                <p class="price-value">R$ 50,00</p>
+            </article>
         </div>
         <div id="contato" class="contact-callout">
             <p>Procura outro serviço ou quer tirar uma dúvida? Fale comigo!</p>
@@ -109,15 +194,6 @@
         </div>
     </div>
 </footer>
-
-
-
-
-
-
-
-
-
 
     <script src="script.js"></script>
 </body>

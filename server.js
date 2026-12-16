@@ -1,0 +1,374 @@
+import "dotenv/config";
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
+import pg from "pg";
+
+const { Pool } = pg;
+const app = express();
+const root = path.dirname(fileURLToPath(import.meta.url));
+const port = Number(process.env.PORT || 3000);
+const isProduction = process.env.NODE_ENV === "production";
+const sessionCookie = "cantinho_session";
+const sessionLifetimeMs = 7 * 24 * 60 * 60 * 1000;
+const passwordLength = 64;
+const usernamePattern = /^[a-zA-Z0-9._-]{3,30}$/;
+const scryptAsync = promisify(scrypt);
+const dummySalt = Buffer.alloc(16, 1);
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 10,
+    connectionTimeoutMillis: 5000
+});
+
+app.set("trust proxy", isProduction ? 1 : false);
+app.use(helmet({
+    strictTransportSecurity: isProduction ? undefined : false
+}));
+app.use(express.json({ limit: "10kb" }));
+app.use("/api/auth", (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+});
+
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_req, res) => {
+        res.status(429).json({ error: "Muitas tentativas. Aguarde alguns minutos e tente novamente." });
+    }
+});
+
+function hashToken(token) {
+    return createHash("sha256").update(token).digest("hex");
+}
+
+async function hashPassword(password, salt) {
+    return scryptAsync(password, salt, passwordLength, {
+        N: 32768,
+        r: 8,
+        p: 1,
+        maxmem: 64 * 1024 * 1024
+    });
+}
+
+function readSessionToken(req) {
+    const cookieHeader = req.get("cookie") || "";
+    for (const part of cookieHeader.split(";")) {
+        const [name, ...valueParts] = part.trim().split("=");
+        if (name === sessionCookie) {
+            return valueParts.join("=");
+        }
+    }
+    return "";
+}
+
+function setSessionCookie(res, token) {
+    res.cookie(sessionCookie, token, {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: "strict",
+        path: "/",
+        maxAge: sessionLifetimeMs
+    });
+}
+
+function clearSessionCookie(res) {
+    res.clearCookie(sessionCookie, {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: "strict",
+        path: "/"
+    });
+}
+
+function isSameOriginRequest(req) {
+    if (req.get("sec-fetch-site") === "cross-site") {
+        return false;
+    }
+
+    const origin = req.get("origin");
+    if (!origin) {
+        return true;
+    }
+
+    try {
+        return new URL(origin).origin === `${req.protocol}://${req.get("host")}`;
+    } catch {
+        return false;
+    }
+}
+
+function rejectCrossOrigin(req, res) {
+    if (isSameOriginRequest(req)) {
+        return false;
+    }
+    res.status(403).json({ error: "Solicitação não permitida." });
+    return true;
+}
+
+function safeReturnPath(value) {
+    if (typeof value !== "string") {
+        return "/";
+    }
+
+    try {
+        const target = new URL(value, "http://cantinho.local");
+        const allowedPaths = new Set(["/", "/index.html", "/agendamento.html"]);
+        if (target.origin !== "http://cantinho.local" || !allowedPaths.has(target.pathname)) {
+            return "/";
+        }
+        return `${target.pathname}${target.search}${target.hash}`;
+    } catch {
+        return "/";
+    }
+}
+
+async function findAuthenticatedUser(req) {
+    const token = readSessionToken(req);
+    if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+        return null;
+    }
+
+    const result = await pool.query(
+        `SELECT users.id, users.username
+         FROM site_sessions AS sessions
+         JOIN site_users AS users ON users.id = sessions.user_id
+         WHERE sessions.token_hash = $1 AND sessions.expires_at > NOW()`,
+        [hashToken(token)]
+    );
+    return result.rows[0] || null;
+}
+
+async function requireAuthentication(req, res, next) {
+    res.setHeader("Cache-Control", "no-store");
+    const user = await findAuthenticatedUser(req);
+    if (!user) {
+        return res.redirect(`/login.html?next=${encodeURIComponent(req.originalUrl)}`);
+    }
+    req.user = user;
+    next();
+}
+
+function validateCredentials(username, password) {
+    if (typeof username !== "string" || !usernamePattern.test(username.trim())) {
+        return "O nome de usuário deve ter de 3 a 30 caracteres: letras, números, ponto, hífen ou sublinhado.";
+    }
+    if (typeof password !== "string" || password.length < 12 || password.length > 128) {
+        return "A senha deve ter entre 12 e 128 caracteres.";
+    }
+    return "";
+}
+
+async function initializeDatabase() {
+    if (!process.env.DATABASE_URL) {
+        throw new Error("Configure DATABASE_URL antes de iniciar o servidor.");
+    }
+
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS site_users (
+            id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+            username VARCHAR(30) NOT NULL,
+            username_normalized VARCHAR(30) NOT NULL UNIQUE,
+            password_salt BYTEA NOT NULL,
+            password_hash BYTEA NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS site_sessions (
+            token_hash CHAR(64) PRIMARY KEY,
+            user_id BIGINT NOT NULL REFERENCES site_users(id) ON DELETE CASCADE,
+            expires_at TIMESTAMPTZ NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+    await pool.query("CREATE INDEX IF NOT EXISTS site_sessions_user_id_idx ON site_sessions(user_id)");
+    await pool.query("DELETE FROM site_sessions WHERE expires_at <= NOW()");
+}
+
+app.post("/api/auth/register", authLimiter, async (req, res) => {
+    if (rejectCrossOrigin(req, res)) {
+        return;
+    }
+
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const username = typeof body.username === "string" ? body.username.trim() : "";
+    const password = body.password;
+    const validationError = validateCredentials(username, password);
+    if (validationError) {
+        return res.status(400).json({ error: validationError });
+    }
+
+    const salt = randomBytes(16);
+    const passwordHash = await hashPassword(password, salt);
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+        const userResult = await client.query(
+            `INSERT INTO site_users (username, username_normalized, password_salt, password_hash)
+             VALUES ($1, $2, $3, $4)
+             RETURNING id, username`,
+            [username, username.toLowerCase(), salt, passwordHash]
+        );
+        const token = randomBytes(32).toString("base64url");
+        const expiresAt = new Date(Date.now() + sessionLifetimeMs);
+        await client.query(
+            "INSERT INTO site_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)",
+            [hashToken(token), userResult.rows[0].id, expiresAt]
+        );
+        await client.query("COMMIT");
+        setSessionCookie(res, token);
+        res.status(201).json({ username: userResult.rows[0].username });
+    } catch (error) {
+        try {
+            await client.query("ROLLBACK");
+        } catch (rollbackError) {
+            console.error("Falha ao desfazer cadastro:", rollbackError.message);
+        }
+        if (error.code === "23505") {
+            return res.status(409).json({ error: "Esse nome de usuário já está em uso." });
+        }
+        throw error;
+    } finally {
+        client.release();
+    }
+});
+
+app.post("/api/auth/login", authLimiter, async (req, res) => {
+    if (rejectCrossOrigin(req, res)) {
+        return;
+    }
+
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const username = typeof body.username === "string" ? body.username.trim() : "";
+    const password = body.password;
+    if (typeof password !== "string" || password.length === 0 || password.length > 128) {
+        return res.status(400).json({ error: "Informe o nome de usuário e a senha." });
+    }
+
+    const result = usernamePattern.test(username)
+        ? await pool.query(
+            "SELECT id, username, password_salt, password_hash FROM site_users WHERE username_normalized = $1",
+            [username.toLowerCase()]
+        )
+        : { rows: [] };
+    const user = result.rows[0];
+    const passwordHash = await hashPassword(password, user?.password_salt || dummySalt);
+    const passwordMatches = Boolean(
+        user && timingSafeEqual(passwordHash, user.password_hash)
+    );
+
+    if (!passwordMatches) {
+        return res.status(401).json({ error: "Nome de usuário ou senha incorretos." });
+    }
+
+    const token = randomBytes(32).toString("base64url");
+    const expiresAt = new Date(Date.now() + sessionLifetimeMs);
+    await pool.query(
+        "INSERT INTO site_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)",
+        [hashToken(token), user.id, expiresAt]
+    );
+    setSessionCookie(res, token);
+    res.json({ username: user.username });
+});
+
+app.get("/api/auth/me", async (req, res) => {
+    const user = await findAuthenticatedUser(req);
+    if (!user) {
+        return res.sendStatus(401);
+    }
+    res.json({ username: user.username });
+});
+
+app.post("/api/auth/logout", (req, res) => {
+    if (rejectCrossOrigin(req, res)) {
+        return;
+    }
+
+    const token = readSessionToken(req);
+    if (/^[A-Za-z0-9_-]{43}$/.test(token)) {
+        pool.query("DELETE FROM site_sessions WHERE token_hash = $1", [hashToken(token)])
+            .then(() => {
+                clearSessionCookie(res);
+                res.redirect("/login.html");
+            })
+            .catch((error) => {
+                console.error("Falha ao encerrar sessão:", error.message);
+                res.status(500).send("Não foi possível encerrar a sessão. Tente novamente.");
+            });
+        return;
+    }
+
+    clearSessionCookie(res);
+    res.redirect("/login.html");
+});
+
+app.get("/login.html", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const user = await findAuthenticatedUser(req);
+    if (user) {
+        return res.redirect(safeReturnPath(req.query.next));
+    }
+    res.sendFile(path.join(root, "login.html"));
+});
+
+app.get(["/", "/index.html"], requireAuthentication, (_req, res) => {
+    res.sendFile(path.join(root, "index.html"));
+});
+
+app.get("/agendamento.html", requireAuthentication, (_req, res) => {
+    res.sendFile(path.join(root, "agendamento.html"));
+});
+
+for (const filename of ["styles.css", "script.js", "agendamento.js", "auth-ui.js"]) {
+    app.get(`/${filename}`, (_req, res) => {
+        res.sendFile(path.join(root, filename));
+    });
+}
+
+app.get("/:filename", (req, res, next) => {
+    const filename = req.params.filename;
+    if (!/^[^/\\]+\.(?:jpe?g|png|webp|gif)$/i.test(filename)) {
+        return next();
+    }
+    res.sendFile(path.join(root, filename), (error) => {
+        if (error) {
+            next(error);
+        }
+    });
+});
+
+app.use((_req, res) => {
+    res.sendStatus(404);
+});
+
+app.use((error, req, res, next) => {
+    console.error("Erro no servidor:", error.message);
+    if (res.headersSent) {
+        return next(error);
+    }
+    if (req.path.startsWith("/api/")) {
+        return res.status(500).json({ error: "Erro interno. Tente novamente mais tarde." });
+    }
+    res.status(500).send("Erro interno. Tente novamente mais tarde.");
+});
+
+async function startServer() {
+    await initializeDatabase();
+    app.listen(port, () => {
+        console.log(`Site disponível em http://localhost:${port}`);
+    });
+}
+
+startServer().catch((error) => {
+    console.error("Não foi possível iniciar o servidor:", error.message);
+    process.exitCode = 1;
+});
