@@ -740,6 +740,283 @@ body.booking-page {
     margin-top: 34px;
 }
 
+.booking-feedback {
+    grid-column: 1 / -1;
+    min-height: 1.5em;
+    color: #9c3444;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.booking-button:disabled,
+.secondary-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.page-feedback {
+    min-height: 1.5em;
+    margin-bottom: 18px;
+    color: #9c3444;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.page-feedback:empty {
+    display: none;
+}
+
+.reward-summary,
+.history-section,
+.admin-section {
+    margin-bottom: 30px;
+    padding: 28px;
+    border: 1px solid rgba(177, 138, 77, 0.25);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 12px 32px rgba(102, 75, 43, 0.08);
+}
+
+.reward-summary-heading,
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.reward-summary h2,
+.section-heading h2 {
+    color: #542d42;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.reward-summary .booking-label,
+.section-heading .booking-label {
+    margin-bottom: 8px;
+}
+
+.reward-count {
+    color: var(--gold-dark);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.reward-stamps {
+    margin: 24px 0 18px;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.reward-stamp {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(177, 138, 77, 0.42);
+    border-radius: 50%;
+    color: #8d7450;
+    background: #fffaf4;
+    font-weight: 800;
+}
+
+.reward-stamp.is-earned {
+    border-color: var(--gold-dark);
+    color: #fff;
+    background: linear-gradient(135deg, #c9ab6b, #9b743c);
+}
+
+.reward-progress-track {
+    height: 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #f0e5d4;
+}
+
+.reward-progress-track span {
+    width: 0;
+    height: 100%;
+    display: block;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #c9ab6b, #9b743c);
+    transition: width 0.25s ease;
+}
+
+.reward-total {
+    margin-top: 12px;
+    color: #765d69;
+    text-align: right;
+}
+
+.reward-available {
+    margin-top: 20px;
+    padding: 16px 18px;
+    display: grid;
+    gap: 5px;
+    border: 1px solid rgba(177, 138, 77, 0.35);
+    border-radius: 12px;
+    color: #542d42;
+    background: #fff7e6;
+}
+
+.reward-available[hidden] {
+    display: none;
+}
+
+.history-section,
+.admin-section {
+    display: grid;
+    gap: 18px;
+}
+
+.history-booking-link {
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 18px;
+    white-space: nowrap;
+}
+
+.empty-state {
+    padding: 18px;
+    border: 1px dashed rgba(117, 73, 95, 0.3);
+    border-radius: 12px;
+    color: #765d69;
+    text-align: center;
+}
+
+.appointment-list,
+.customer-list {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+}
+
+.appointment-entry,
+.customer-entry {
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    border: 1px solid rgba(117, 73, 95, 0.16);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.appointment-entry-details,
+.customer-entry {
+    min-width: 0;
+}
+
+.appointment-entry-details {
+    display: grid;
+    gap: 5px;
+    color: #765d69;
+}
+
+.appointment-entry-details strong,
+.customer-entry strong {
+    color: #542d42;
+}
+
+.appointment-status {
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.status-pending {
+    color: #795b2e;
+    background: #fff2d6;
+}
+
+.status-completed {
+    color: #34674a;
+    background: #e6f4ea;
+}
+
+.status-cancelled {
+    color: #75495f;
+    background: #f2e9ee;
+}
+
+.admin-appointment-entry {
+    align-items: stretch;
+    flex-direction: column;
+}
+
+.admin-appointment-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-actions .contact-button,
+.secondary-button {
+    width: auto;
+    min-height: 42px;
+    margin: 0;
+    padding: 9px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(117, 73, 95, 0.24);
+    border-radius: 10px;
+    color: #542d42;
+    background: #fffaf4;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.admin-actions .contact-button {
+    border-color: transparent;
+    color: #fff;
+    background: linear-gradient(135deg, #b18a4d, #8b6837);
+    box-shadow: none;
+}
+
+.admin-actions button:focus-visible,
+.secondary-button:focus-visible {
+    outline: 2px solid var(--gold-dark);
+    outline-offset: 2px;
+}
+
+.admin-actions button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.customer-entry {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    color: #765d69;
+}
+
+.reward-policy-note {
+    color: #765d69;
+    line-height: 1.6;
+}
+
+nav [hidden] {
+    display: none;
+}
+
 .auth-page {
     min-height: 100vh;
     padding: 32px 16px;
@@ -1075,7 +1352,8 @@ body.booking-page {
     }
 
     nav ul {
-        justify-content: space-between;
+        flex-wrap: wrap;
+        justify-content: center;
         gap: 6px;
     }
 
@@ -1109,6 +1387,44 @@ body.booking-page {
 
     .booking-button {
         grid-column: auto;
+    }
+
+    .booking-feedback {
+        grid-column: auto;
+    }
+
+    .reward-summary,
+    .history-section,
+    .admin-section {
+        padding: 22px 18px;
+    }
+
+    .reward-stamps {
+        gap: 6px;
+    }
+
+    .reward-stamp {
+        font-size: 0.82rem;
+    }
+
+    .reward-summary-heading,
+    .section-heading,
+    .admin-appointment-content,
+    .appointment-entry:not(.admin-appointment-entry) {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-actions {
+        width: 100%;
+    }
+
+    .admin-actions button {
+        flex: 1 1 100%;
+    }
+
+    .history-booking-link {
+        justify-content: center;
     }
 
     .auth-card {

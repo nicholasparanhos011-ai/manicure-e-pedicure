@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Recompensas - Cantinho da Ingrid</title>
+</head>
+<body class="booking-page">
+    <header class="site-header">
+        <a class="brand" href="index.html#sobre" aria-label="Cantinho da Ingrid - início">
+            Cantinho da <span>Ingrid</span>
+        </a>
+        <nav aria-label="Menu principal">
+            <ul>
+                <li><a href="index.html#sobre">Início</a></li>
+                <li><a href="agendamento.html">Agendar</a></li>
+                <li><a class="active" href="recompensas.html" aria-current="page">Recompensas</a></li>
+                <li><a href="admin.html" data-admin-link hidden>ADM</a></li>
+                <li>
+                    <form action="/api/auth/logout" method="post">
+                        <button class="nav-logout" type="submit">Sair</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="booking-main rewards-main">
+        <section class="booking-intro" aria-labelledby="rewards-title">
+            <p class="eyebrow">Carinho que vira recompensa</p>
+            <h1 id="rewards-title">Minhas recompensas <span class="title-diamond" aria-hidden="true">◇</span></h1>
+            <p>A cada 10 atendimentos concluídos, ganhe uma cortesia de mão e pé. Os pontos são registrados depois do atendimento.</p>
+        </section>
+
+        <p class="page-feedback" id="rewards-feedback" role="status" aria-live="polite">Carregando suas recompensas...</p>
+
+        <section class="reward-summary" aria-labelledby="progress-title">
+            <div class="reward-summary-heading">
+                <div>
+                    <p class="booking-label">Seu progresso</p>
+                    <h2 id="progress-title">Pontos para a próxima cortesia</h2>
+                </div>
+                <p class="reward-count" id="reward-count">0/10</p>
+            </div>
+            <div class="reward-stamps" id="reward-stamps" aria-hidden="true"></div>
+            <div class="reward-progress-track" role="progressbar" aria-label="Progresso para a próxima cortesia" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="reward-progress">
+                <span id="reward-progress-fill"></span>
+            </div>
+            <p class="reward-total" id="reward-total">0 atendimentos concluídos</p>
+            <div class="reward-available" id="reward-available" hidden>
+                <strong>Você tem uma cortesia disponível!</strong>
+                <span>Combine com a Ingrid para usar mão e pé grátis.</span>
+            </div>
+        </section>
+
+        <section class="history-section" aria-labelledby="history-title">
+            <div class="section-heading">
+                <div>
+                    <p class="booking-label">Seu histórico</p>
+                    <h2 id="history-title">Agendamentos</h2>
+                </div>
+                <a class="contact-button history-booking-link" href="agendamento.html">Fazer agendamento</a>
+            </div>
+            <p class="empty-state" id="appointments-empty" hidden>Seus agendamentos aparecerão aqui.</p>
+            <ul class="appointment-list" id="appointment-list"></ul>
+        </section>
+    </main>
+    <script type="module" src="recompensas.js"></script>
+    <script src="site-nav.js"></script>
+</body>
+</html>

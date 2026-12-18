@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Administração - Cantinho da Ingrid</title>
+</head>
+<body class="booking-page">
+    <header class="site-header">
+        <a class="brand" href="index.html#sobre" aria-label="Cantinho da Ingrid - início">
+            Cantinho da <span>Ingrid</span>
+        </a>
+        <nav aria-label="Menu principal">
+            <ul>
+                <li><a href="index.html#sobre">Início</a></li>
+                <li><a href="agendamento.html">Agendar</a></li>
+                <li><a href="recompensas.html">Recompensas</a></li>
+                <li><a class="active" href="admin.html" aria-current="page" data-admin-link hidden>ADM</a></li>
+                <li>
+                    <form action="/api/auth/logout" method="post">
+                        <button class="nav-logout" type="submit">Sair</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="booking-main admin-main">
+        <section class="booking-intro" aria-labelledby="admin-title">
+            <p class="eyebrow">Área restrita</p>
+            <h1 id="admin-title">Administração <span class="title-diamond" aria-hidden="true">◇</span></h1>
+            <p>Confira os pedidos e marque como concluídos somente depois do atendimento.</p>
+        </section>
+
+        <p class="page-feedback" id="admin-feedback" role="status" aria-live="polite">Carregando agendamentos...</p>
+
+        <section class="admin-section" aria-labelledby="admin-appointments-title">
+            <div class="section-heading">
+                <div>
+                    <p class="booking-label">Atendimentos</p>
+                    <h2 id="admin-appointments-title">Agendamentos</h2>
+                </div>
+                <button class="secondary-button" id="refresh-admin" type="button">Atualizar lista</button>
+            </div>
+            <p class="empty-state" id="admin-appointments-empty" hidden>Nenhum agendamento registrado.</p>
+            <ul class="appointment-list admin-appointment-list" id="admin-appointment-list"></ul>
+        </section>
+
+        <section class="admin-section" aria-labelledby="admin-customers-title">
+            <div class="section-heading">
+                <div>
+                    <p class="booking-label">Fidelidade</p>
+                    <h2 id="admin-customers-title">Progresso das clientes</h2>
+                </div>
+            </div>
+            <p class="reward-policy-note">Cada 10 atendimentos concluídos gera uma cortesia de mão e pé. Atendimento feito com cortesia não soma ponto.</p>
+            <p class="empty-state" id="admin-customers-empty" hidden>As contas aparecerão aqui.</p>
+            <ul class="customer-list" id="customer-list"></ul>
+        </section>
+    </main>
+    <script type="module" src="admin.js"></script>
+    <script src="site-nav.js"></script>
+</body>
+</html>

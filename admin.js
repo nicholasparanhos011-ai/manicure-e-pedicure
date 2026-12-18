@@ -1,0 +1,179 @@
+import { appointmentModelLabels } from "./appointment-rules.js";
+
+const feedback = document.querySelector("#admin-feedback");
+const appointmentList = document.querySelector("#admin-appointment-list");
+const appointmentEmpty = document.querySelector("#admin-appointments-empty");
+const customerList = document.querySelector("#customer-list");
+const customerEmpty = document.querySelector("#admin-customers-empty");
+const refreshButton = document.querySelector("#refresh-admin");
+
+function formatDate(value) {
+    return new Intl.DateTimeFormat("pt-BR", {
+        dateStyle: "medium",
+        timeZone: "UTC"
+    }).format(new Date(`${value}T00:00:00.000Z`));
+}
+
+function statusLabel(appointment) {
+    if (appointment.is_reward_visit) {
+        return "Concluído com cortesia";
+    }
+    if (appointment.status === "completed") {
+        return "Concluído";
+    }
+    if (appointment.status === "cancelled") {
+        return "Cancelado";
+    }
+    return "Aguardando atendimento";
+}
+
+function makeAction(label, action, appointmentId, disabled = false) {
+    const button = document.createElement("button");
+    button.className = action === "cancel" ? "secondary-button" : "contact-button";
+    button.type = "button";
+    button.dataset.action = action;
+    button.dataset.appointmentId = appointmentId;
+    button.disabled = disabled;
+    button.textContent = label;
+    return button;
+}
+
+function createAppointmentItem(appointment, rewardsByCustomer) {
+    const item = document.createElement("li");
+    item.className = "appointment-entry admin-appointment-entry";
+
+    const details = document.createElement("div");
+    details.className = "appointment-entry-details";
+    const customer = document.createElement("strong");
+    customer.textContent = appointment.username;
+    const model = document.createElement("span");
+    model.textContent = appointmentModelLabels[appointment.model] || "Serviço";
+    const schedule = document.createElement("span");
+    schedule.textContent = `${formatDate(appointment.appointment_date)} às ${appointment.appointment_time.slice(0, 5)}`;
+    details.append(customer, model, schedule);
+
+    const status = document.createElement("span");
+    status.className = `appointment-status status-${appointment.status}`;
+    status.textContent = statusLabel(appointment);
+
+    const entry = document.createElement("div");
+    entry.className = "admin-appointment-content";
+    entry.append(details, status);
+    item.append(entry);
+
+    if (appointment.status === "pending") {
+        const actions = document.createElement("div");
+        actions.className = "admin-actions";
+        actions.append(makeAction("Concluído — dar ponto", "complete", appointment.id));
+        const hasReward = Number(rewardsByCustomer.get(String(appointment.user_id)) || 0) > 0;
+        if (appointment.model === "mao-e-pe" && hasReward) {
+            actions.append(makeAction("Concluído — usar cortesia", "complete-reward", appointment.id));
+        }
+        actions.append(makeAction("Cancelar", "cancel", appointment.id));
+        item.append(actions);
+    }
+
+    return item;
+}
+
+function createCustomerItem(customer) {
+    const item = document.createElement("li");
+    item.className = "customer-entry";
+    const identity = document.createElement("strong");
+    identity.textContent = customer.username;
+    const points = document.createElement("span");
+    const earned = Number(customer.completed_count);
+    points.textContent = `${earned % 10}/10 pontos • ${earned} concluídos`;
+    const rewards = document.createElement("span");
+    const available = Number(customer.rewards_available);
+    rewards.textContent = available === 1
+        ? "1 cortesia disponível"
+        : `${available} cortesias disponíveis`;
+    item.append(identity, points, rewards);
+    return item;
+}
+
+function render(data) {
+    const rewardsByCustomer = new Map(
+        data.customers.map((customer) => [String(customer.id), Number(customer.rewards_available)])
+    );
+    appointmentList.replaceChildren(
+        ...data.appointments.map((appointment) => createAppointmentItem(appointment, rewardsByCustomer))
+    );
+    customerList.replaceChildren(...data.customers.map(createCustomerItem));
+    appointmentEmpty.hidden = data.appointments.length > 0;
+    customerEmpty.hidden = data.customers.length > 0;
+    feedback.textContent = "";
+}
+
+async function loadAdmin() {
+    refreshButton.disabled = true;
+    try {
+        const response = await fetch("/api/admin/appointments", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || "Não foi possível carregar a administração.");
+        }
+        render(result);
+        return true;
+    } catch (error) {
+        feedback.textContent = error instanceof Error
+            ? error.message
+            : "Não foi possível carregar a administração.";
+        return false;
+    } finally {
+        refreshButton.disabled = false;
+    }
+}
+
+appointmentList.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button || button.disabled) {
+        return;
+    }
+
+    const action = button.dataset.action;
+    const appointmentId = button.dataset.appointmentId;
+    const status = action === "cancel" ? "cancelled" : "completed";
+    const useReward = action === "complete-reward";
+    if (action === "cancel" && !window.confirm("Cancelar este agendamento?")) {
+        return;
+    }
+
+    button.disabled = true;
+    feedback.textContent = "Salvando...";
+    try {
+        const response = await fetch(`/api/admin/appointments/${encodeURIComponent(appointmentId)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ status, useReward })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || "Não foi possível atualizar o agendamento.");
+        }
+        const successMessage = result.rewardEarned
+            ? "Atendimento concluído. A cliente ganhou uma cortesia de mão e pé!"
+            : useReward
+                ? "Atendimento concluído e cortesia resgatada."
+                : status === "cancelled"
+                    ? "Agendamento cancelado."
+                    : "Atendimento concluído; um ponto foi registrado.";
+        const refreshed = await loadAdmin();
+        feedback.textContent = refreshed
+            ? successMessage
+            : `${successMessage} Não foi possível atualizar a lista; tente atualizá-la novamente.`;
+    } catch (error) {
+        feedback.textContent = error instanceof Error
+            ? error.message
+            : "Não foi possível atualizar o agendamento.";
+        button.disabled = false;
+    }
+});
+
+refreshButton.addEventListener("click", loadAdmin);
+loadAdmin();

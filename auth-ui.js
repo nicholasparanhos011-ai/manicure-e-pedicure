@@ -20,7 +20,7 @@ function getSafeReturnPath() {
 
     try {
         const target = new URL(requestedPath, window.location.origin);
-        const allowedPaths = ["/", "/index.html", "/agendamento.html"];
+        const allowedPaths = ["/", "/index.html", "/agendamento.html", "/recompensas.html", "/admin.html"];
         if (target.origin !== window.location.origin || !allowedPaths.includes(target.pathname)) {
             return "/";
         }

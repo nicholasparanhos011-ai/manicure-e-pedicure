@@ -16,7 +16,7 @@ O login precisa do servidor Node.js e de um banco PostgreSQL. Não abra o site p
    npm run dev
    ```
 
-5. Acesse `http://localhost:3000`. As tabelas de usuários e sessões são criadas automaticamente na primeira inicialização.
+5. Acesse `http://localhost:3000`. As tabelas de usuários, sessões, agendamentos e recompensas são criadas automaticamente na primeira inicialização.
 
 ## Publicar
 
@@ -30,6 +30,7 @@ Um caminho possível é usar um provedor PostgreSQL, como Neon, e um serviço No
 4. No painel do serviço, configure estas variáveis:
    - `DATABASE_URL`: URL privada de conexão com o banco PostgreSQL.
    - `NODE_ENV`: `production`.
+   - `ADMIN_USERNAME`: nome da conta da Ingrid que pode acessar a administração (`ingrid_01`).
    - `PORT`: normalmente fornecido automaticamente pela hospedagem.
 5. Publique com HTTPS. O mesmo serviço serve as páginas do site e a API de autenticação; as tabelas são criadas automaticamente na primeira inicialização.
 
@@ -41,3 +42,12 @@ Se o site estiver no GitHub Pages, substitua essa publicação pela hospedagem N
 - Senha: 12 a 128 caracteres; é armazenada como hash usando scrypt, nunca em texto puro.
 - As sessões usam cookies `HttpOnly`, `SameSite=Strict` e, em produção, `Secure`.
 - Como o cadastro não pede e-mail nem telefone, não há recuperação de senha. Se a pessoa esquecer, o administrador precisará excluir a conta antiga no banco para que ela possa criar outra.
+
+## Agendamentos e recompensas
+
+- O pedido de agendamento fica salvo como pendente antes de abrir o WhatsApp.
+- A conta configurada em `ADMIN_USERNAME` acessa `admin.html`, confirma ou cancela pedidos e acompanha o progresso das clientes.
+- Crie primeiro a conta da Ingrid no site e só depois configure `ADMIN_USERNAME` com esse nome no Render.
+- Cada atendimento marcado como concluído soma um ponto. Ao completar 10, a cliente recebe uma cortesia de mão e pé.
+- Um atendimento realizado usando a cortesia não soma ponto. A administração pode cancelar pedidos pendentes ou concluir um agendamento de mão e pé usando uma cortesia disponível.
+- As clientes acompanham os pontos e o histórico em `recompensas.html`.

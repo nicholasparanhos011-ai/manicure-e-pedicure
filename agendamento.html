@@ -16,7 +16,9 @@
                 <li><a href="index.html#sobre">Sobre</a></li>
                 <li><a href="index.html#modelos">Modelos</a></li>
                 <li><a href="index.html#precos">Preços</a></li>
+                <li><a href="recompensas.html">Recompensas</a></li>
                 <li><a class="active" href="agendamento.html" aria-current="page">Agendamento</a></li>
+                <li><a href="admin.html" data-admin-link hidden>ADM</a></li>
                 <li>
                     <form action="/api/auth/logout" method="post">
                         <button class="nav-logout" type="submit">Sair</button>
@@ -70,6 +72,7 @@
                     <option value="manicure-azul-turquesa">Manicure — esmalte azul turquesa</option>
                     <option value="manicure-rosa-claro">Manicure — esmalte rosa claro</option>
                     <option value="cuticula-pes-maos">Tirar cutícula dos pés e das mãos — R$ 50,00</option>
+                    <option value="mao-e-pe">Mão e pé — R$ 60,00</option>
                     <option value="outro">Outro modelo ou serviço</option>
                 </select>
             </div>
@@ -87,8 +90,10 @@
                 <span class="button-arrow" aria-hidden="true">→</span>
                 <span class="button-diamond" aria-hidden="true">✧</span>
             </button>
+            <p class="booking-feedback" id="booking-feedback" role="status" aria-live="polite"></p>
         </form>
     </main>
     <script src="agendamento.js"></script>
+    <script src="site-nav.js"></script>
 </body>
 </html>
