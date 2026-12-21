@@ -7,19 +7,44 @@ const customerList = document.querySelector("#customer-list");
 const customerEmpty = document.querySelector("#admin-customers-empty");
 const refreshButton = document.querySelector("#refresh-admin");
 
+function parseDate(value, dateOnly = false) {
+    if (value instanceof Date) {
+        return Number.isNaN(value.getTime()) ? null : value;
+    }
+    if (typeof value !== "string" || !value.trim()) {
+        return null;
+    }
+
+    const normalizedValue = dateOnly && /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? `${value}T00:00:00.000Z`
+        : value;
+    const date = new Date(normalizedValue);
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
 function formatDate(value) {
+    const date = parseDate(value, true);
+    if (!date) {
+        return "Data não informada";
+    }
+
     return new Intl.DateTimeFormat("pt-BR", {
         dateStyle: "medium",
         timeZone: "UTC"
-    }).format(new Date(`${value}T00:00:00.000Z`));
+    }).format(date);
 }
 
 function formatCreatedAt(value) {
+    const date = parseDate(value);
+    if (!date) {
+        return "Data de cadastro indisponível";
+    }
+
     return new Intl.DateTimeFormat("pt-BR", {
         dateStyle: "medium",
         timeStyle: "short",
         timeZone: "America/Sao_Paulo"
-    }).format(new Date(value));
+    }).format(date);
 }
 
 function statusLabel(appointment) {
