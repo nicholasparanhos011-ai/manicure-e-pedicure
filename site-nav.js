@@ -29,10 +29,46 @@ if (nav && menu) {
         setMenuOpen(!nav.classList.contains("menu-open"));
     });
     menu.addEventListener("click", (event) => {
-        if (event.target.closest("a, button")) {
+        if (event.target.closest("a, button") && !event.target.closest(".nav-logout")) {
             setMenuOpen(false);
         }
     });
+    const logoutForm = menu.querySelector('form[action="/api/auth/logout"]');
+    if (logoutForm) {
+        const logoutButton = logoutForm.querySelector('button[type="submit"]');
+        const logoutFeedback = document.createElement("span");
+        logoutFeedback.className = "logout-feedback";
+        logoutFeedback.setAttribute("role", "alert");
+        logoutFeedback.hidden = true;
+        logoutForm.append(logoutFeedback);
+
+        logoutForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            logoutFeedback.hidden = true;
+            logoutButton.disabled = true;
+            logoutButton.textContent = "Saindo...";
+
+            try {
+                const response = await fetch(logoutForm.action, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    cache: "no-store"
+                });
+                if (!response.ok) {
+                    const message = await response.text();
+                    throw new Error(message || "Não foi possível sair da conta. Tente novamente.");
+                }
+                window.location.replace("/login.html");
+            } catch (error) {
+                logoutButton.disabled = false;
+                logoutButton.textContent = "Sair";
+                logoutFeedback.textContent = error instanceof Error
+                    ? error.message
+                    : "Não foi possível sair da conta. Tente novamente.";
+                logoutFeedback.hidden = false;
+            }
+        });
+    }
     document.addEventListener("click", (event) => {
         if (!nav.contains(event.target)) {
             setMenuOpen(false);
