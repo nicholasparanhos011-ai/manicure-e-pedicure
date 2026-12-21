@@ -471,7 +471,7 @@ app.get("/api/admin/appointments", requireApiAdmin, async (_req, res) => {
                 appointments.id ASC`
         ),
         pool.query(
-            `SELECT users.id, users.username,
+            `SELECT users.id, users.username, users.created_at,
                     COALESCE(appointments.completed_count, 0)::int AS completed_count,
                     COALESCE(rewards.available_count, 0)::int AS rewards_available
              FROM site_users AS users

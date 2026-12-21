@@ -14,6 +14,14 @@ function formatDate(value) {
     }).format(new Date(`${value}T00:00:00.000Z`));
 }
 
+function formatCreatedAt(value) {
+    return new Intl.DateTimeFormat("pt-BR", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "America/Sao_Paulo"
+    }).format(new Date(value));
+}
+
 function statusLabel(appointment) {
     if (appointment.is_reward_visit) {
         return "Concluído com cortesia";
@@ -76,11 +84,13 @@ function createAppointmentItem(appointment, rewardsByCustomer) {
     return item;
 }
 
-function createCustomerItem(customer) {
+function createCustomerItem(customer, appointments) {
     const item = document.createElement("li");
     item.className = "customer-entry";
     const identity = document.createElement("strong");
     identity.textContent = customer.username;
+    const createdAt = document.createElement("span");
+    createdAt.textContent = `Conta criada em ${formatCreatedAt(customer.created_at)}`;
     const points = document.createElement("span");
     const earned = Number(customer.completed_count);
     points.textContent = `${earned % 10}/10 pontos • ${earned} concluídos`;
@@ -89,7 +99,23 @@ function createCustomerItem(customer) {
     rewards.textContent = available === 1
         ? "1 cortesia disponível"
         : `${available} cortesias disponíveis`;
-    item.append(identity, points, rewards);
+    item.append(identity, createdAt, points, rewards);
+
+    const pendingAppointments = appointments.filter((appointment) =>
+        String(appointment.user_id) === String(customer.id) && appointment.status === "pending"
+    );
+    for (const appointment of pendingAppointments) {
+        const booking = document.createElement("div");
+        booking.className = "admin-customer-booking";
+        const details = document.createElement("span");
+        details.textContent = `Pedido pelo WhatsApp: ${formatDate(appointment.appointment_date)} às ${appointment.appointment_time.slice(0, 5)} • ${appointmentModelLabels[appointment.model] || "Serviço"}`;
+        const actions = document.createElement("div");
+        actions.className = "admin-actions";
+        actions.append(makeAction("Confirmar atendimento e dar ponto", "complete", appointment.id));
+        booking.append(details, actions);
+        item.append(booking);
+    }
+
     return item;
 }
 
@@ -100,7 +126,9 @@ function render(data) {
     appointmentList.replaceChildren(
         ...data.appointments.map((appointment) => createAppointmentItem(appointment, rewardsByCustomer))
     );
-    customerList.replaceChildren(...data.customers.map(createCustomerItem));
+    customerList.replaceChildren(
+        ...data.customers.map((customer) => createCustomerItem(customer, data.appointments))
+    );
     appointmentEmpty.hidden = data.appointments.length > 0;
     customerEmpty.hidden = data.customers.length > 0;
     feedback.textContent = "";
@@ -129,7 +157,7 @@ async function loadAdmin() {
     }
 }
 
-appointmentList.addEventListener("click", async (event) => {
+async function handleAppointmentAction(event) {
     const button = event.target.closest("button[data-action]");
     if (!button || button.disabled) {
         return;
@@ -173,7 +201,9 @@ appointmentList.addEventListener("click", async (event) => {
             : "Não foi possível atualizar o agendamento.";
         button.disabled = false;
     }
-});
+}
 
+appointmentList.addEventListener("click", handleAppointmentAction);
+customerList.addEventListener("click", handleAppointmentAction);
 refreshButton.addEventListener("click", loadAdmin);
 loadAdmin();

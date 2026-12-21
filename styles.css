@@ -83,6 +83,90 @@ nav ul {
     list-style: none;
 }
 
+.site-header nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.account-username {
+    max-width: 180px;
+    overflow: hidden;
+    color: #755968;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-menu-toggle {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(171, 132, 66, 0.42);
+    border-radius: 50%;
+    color: #755968;
+    background: rgba(255, 250, 244, 0.82);
+    font: inherit;
+    font-size: 1.65rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nav-menu-toggle:hover,
+.nav-menu-toggle:focus-visible {
+    border-color: var(--gold);
+    color: #512e3d;
+    outline: 2px solid rgba(177, 138, 77, 0.3);
+    outline-offset: 2px;
+}
+
+.site-header nav ul {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 20;
+    min-width: 190px;
+    padding: 8px;
+    display: none;
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 2px;
+    border: 1px solid rgba(117, 73, 95, 0.16);
+    border-radius: 12px;
+    background: #fffaf4;
+    box-shadow: 0 12px 30px rgba(84, 45, 66, 0.16);
+}
+
+.site-header nav.menu-open ul {
+    display: flex;
+}
+
+.site-header nav ul a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+.site-header nav ul a:hover,
+.site-header nav ul a.active {
+    background: rgba(177, 138, 77, 0.1);
+}
+
+.site-header nav ul a.active::after {
+    display: none;
+}
+
+.site-header nav ul form {
+    padding: 10px 12px;
+}
+
 nav a {
     position: relative;
     color: rgba(255, 255, 255, 0.72);
@@ -1006,6 +1090,14 @@ body.booking-page {
     flex-direction: column;
     gap: 6px;
     color: #765d69;
+}
+
+.admin-customer-booking {
+    width: 100%;
+    padding-top: 10px;
+    display: grid;
+    gap: 10px;
+    border-top: 1px solid rgba(117, 73, 95, 0.16);
 }
 
 .reward-policy-note {
