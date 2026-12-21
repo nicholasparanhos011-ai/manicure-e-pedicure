@@ -609,7 +609,7 @@ app.patch("/api/admin/appointments/:id", requireApiAdmin, async (req, res) => {
             }
             await client.query(
                 `UPDATE site_rewards
-                 SET redeemed_at = NOW(), redeemed_by_user_id = $1, redeemed_on_appointment_id = $2
+                 SET redeemed_at = NOW(), redeemed_by_user_id = $1::bigint, redeemed_on_appointment_id = $2
                  WHERE id = $3`,
                 [req.user.id, appointment.id, reward.id]
             );
@@ -620,7 +620,7 @@ app.patch("/api/admin/appointments/:id", requireApiAdmin, async (req, res) => {
              SET status = $1,
                  is_reward_visit = $2,
                  completed_at = CASE WHEN $5 THEN NOW() ELSE NULL END,
-                 completed_by_user_id = CASE WHEN $5 THEN $3 ELSE NULL END
+                 completed_by_user_id = CASE WHEN $5 THEN $3::bigint ELSE NULL END
              WHERE id = $4`,
             [nextStatus, useReward, req.user.id, appointment.id, nextStatus === "completed"]
         );
