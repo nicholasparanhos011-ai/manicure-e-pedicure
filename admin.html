@@ -3,7 +3,7 @@ ss<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=reviews">
     <title>Administração - Cantinho da Ingrid</title>
 </head>
 <body class="booking-page">
@@ -45,6 +45,17 @@ ss<!DOCTYPE html>
             </div>
             <p class="empty-state" id="admin-appointments-empty" hidden>Nenhum agendamento aguardando atendimento.</p>
             <ul class="appointment-list admin-appointment-list" id="admin-appointment-list"></ul>
+        </section>
+
+        <section class="admin-section" id="admin-reviews" aria-labelledby="admin-reviews-title">
+            <div class="section-heading">
+                <div>
+                    <p class="booking-label">Opiniões das clientes</p>
+                    <h2 id="admin-reviews-title">Avaliações</h2>
+                </div>
+            </div>
+            <p class="empty-state" id="admin-reviews-empty" hidden>Nenhuma avaliação recebida ainda.</p>
+            <ul class="review-list" id="admin-review-list"></ul>
         </section>
 
         <section class="admin-section" aria-labelledby="admin-customers-title">

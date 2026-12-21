@@ -51,3 +51,4 @@ Se o site estiver no GitHub Pages, substitua essa publicação pela hospedagem N
 - Cada atendimento marcado como concluído soma um ponto, e a administração também pode adicionar pontos manualmente a qualquer conta. Os dois tipos de ponto contam para a mesma meta: ao completar 10, a cliente recebe uma cortesia de mão e pé.
 - Um atendimento realizado usando a cortesia não soma ponto. A administração pode cancelar pedidos pendentes ou concluir um agendamento de mão e pé usando uma cortesia disponível.
 - As clientes acompanham os pontos e o histórico em `recompensas.html`.
+- Clientes conectadas podem enviar uma avaliação de 1 a 5 estrelas com comentário em `avaliacao.html`. Cada conta pode manter uma avaliação, que pode ser atualizada; a administração consulta as avaliações em `admin.html`.

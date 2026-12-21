@@ -5,6 +5,8 @@ const appointmentList = document.querySelector("#admin-appointment-list");
 const appointmentEmpty = document.querySelector("#admin-appointments-empty");
 const customerList = document.querySelector("#customer-list");
 const customerEmpty = document.querySelector("#admin-customers-empty");
+const reviewList = document.querySelector("#admin-review-list");
+const reviewEmpty = document.querySelector("#admin-reviews-empty");
 const refreshButton = document.querySelector("#refresh-admin");
 
 function parseDate(value, dateOnly = false) {
@@ -168,6 +170,31 @@ function createCustomerItem(customer, appointments) {
     return item;
 }
 
+function createReviewItem(review) {
+    const item = document.createElement("li");
+    item.className = "review-entry";
+
+    const heading = document.createElement("div");
+    heading.className = "review-entry-heading";
+    const identity = document.createElement("strong");
+    identity.textContent = review.username;
+    const rating = Number(review.rating);
+    const stars = document.createElement("span");
+    stars.className = "review-stars";
+    stars.setAttribute("aria-label", `Nota ${rating} de 5 estrelas`);
+    stars.textContent = `${"★".repeat(rating)}${"☆".repeat(5 - rating)}`;
+    heading.append(identity, stars);
+
+    const updatedAt = document.createElement("span");
+    updatedAt.className = "review-updated-at";
+    updatedAt.textContent = `Atualizada em ${formatCreatedAt(review.updated_at)}`;
+    const comment = document.createElement("p");
+    comment.className = "review-comment-text";
+    comment.textContent = review.comment;
+    item.append(heading, updatedAt, comment);
+    return item;
+}
+
 function render(data) {
     const rewardsByCustomer = new Map(
         data.customers.map((customer) => [String(customer.id), Number(customer.rewards_available)])
@@ -178,8 +205,10 @@ function render(data) {
     customerList.replaceChildren(
         ...data.customers.map((customer) => createCustomerItem(customer, data.appointments))
     );
+    reviewList.replaceChildren(...data.reviews.map(createReviewItem));
     appointmentEmpty.hidden = data.appointments.length > 0;
     customerEmpty.hidden = data.customers.length > 0;
+    reviewEmpty.hidden = data.reviews.length > 0;
     feedback.textContent = "";
 }
 

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css?v=reviews">
+    <title>Avalie - Cantinho da Ingrid</title>
+</head>
+<body class="booking-page">
+    <header class="site-header">
+        <a class="brand" href="index.html#sobre" aria-label="Cantinho da Ingrid - início">
+            Cantinho da <span>Ingrid</span>
+        </a>
+        <nav aria-label="Menu principal">
+            <ul>
+                <li><a href="index.html#sobre">Início</a></li>
+                <li><a href="agendamento.html">Agendar</a></li>
+                <li><a href="recompensas.html">Recompensas</a></li>
+                <li><a class="active" href="avaliacao.html" aria-current="page">Avaliar</a></li>
+                <li><a href="admin.html" data-admin-link hidden>ADM</a></li>
+                <li>
+                    <form action="/api/auth/logout" method="post">
+                        <button class="nav-logout" type="submit">Sair</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="booking-main review-main">
+        <section class="booking-intro" aria-labelledby="review-title">
+            <p class="eyebrow">Sua opinião importa</p>
+            <h1 id="review-title">Avalie o atendimento <span class="title-diamond" aria-hidden="true">◇</span></h1>
+            <p>Conte como foi sua experiência com a Ingrid. Sua nota e seu comentário serão enviados para a administração.</p>
+        </section>
+
+        <p class="page-feedback" id="review-feedback" role="status" aria-live="polite">Carregando sua avaliação...</p>
+
+        <section class="review-panel" aria-label="Formulário de avaliação">
+            <form class="review-form" id="review-form">
+                <fieldset class="rating-field">
+                    <legend>Sua nota (de 1 a 5 estrelas)</legend>
+                    <div class="rating-options">
+                        <label class="rating-option">
+                            <input type="radio" name="rating" value="1" required>
+                            <span aria-hidden="true">★</span><span class="visually-hidden">1 estrela</span>
+                        </label>
+                        <label class="rating-option">
+                            <input type="radio" name="rating" value="2" required>
+                            <span aria-hidden="true">★</span><span class="visually-hidden">2 estrelas</span>
+                        </label>
+                        <label class="rating-option">
+                            <input type="radio" name="rating" value="3" required>
+                            <span aria-hidden="true">★</span><span class="visually-hidden">3 estrelas</span>
+                        </label>
+                        <label class="rating-option">
+                            <input type="radio" name="rating" value="4" required>
+                            <span aria-hidden="true">★</span><span class="visually-hidden">4 estrelas</span>
+                        </label>
+                        <label class="rating-option">
+                            <input type="radio" name="rating" value="5" required>
+                            <span aria-hidden="true">★</span><span class="visually-hidden">5 estrelas</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="review-field">
+                    <label for="review-comment">Seu comentário</label>
+                    <textarea id="review-comment" name="comment" rows="5" minlength="3" maxlength="1000" required
+                        placeholder="Escreva aqui como foi sua experiência (3 a 1000 caracteres)."></textarea>
+                </div>
+                <p class="review-note" id="review-note" hidden>Você já enviou uma avaliação. Ao salvar novamente, sua avaliação anterior será atualizada.</p>
+                <button class="contact-button review-submit" id="review-submit" type="submit" disabled>Enviar avaliação</button>
+            </form>
+        </section>
+    </main>
+    <script type="module" src="avaliacao.js?v=reviews"></script>
+    <script src="site-nav.js?v=logout-redirect"></script>
+</body>
+</html>
