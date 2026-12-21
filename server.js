@@ -619,10 +619,10 @@ app.patch("/api/admin/appointments/:id", requireApiAdmin, async (req, res) => {
             `UPDATE site_appointments
              SET status = $1,
                  is_reward_visit = $2,
-                 completed_at = CASE WHEN $1 = 'completed' THEN NOW() ELSE NULL END,
-                 completed_by_user_id = CASE WHEN $1 = 'completed' THEN $3 ELSE NULL END
+                 completed_at = CASE WHEN $5 THEN NOW() ELSE NULL END,
+                 completed_by_user_id = CASE WHEN $5 THEN $3 ELSE NULL END
              WHERE id = $4`,
-            [nextStatus, useReward, req.user.id, appointment.id]
+            [nextStatus, useReward, req.user.id, appointment.id, nextStatus === "completed"]
         );
 
         let completedCount = 0;
