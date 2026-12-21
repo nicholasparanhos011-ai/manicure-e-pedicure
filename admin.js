@@ -48,6 +48,9 @@ function formatCreatedAt(value) {
 }
 
 function statusLabel(appointment) {
+    if (appointment.request_type === "whatsapp" && appointment.status === "pending") {
+        return "Aguardando combinar horário";
+    }
     if (appointment.is_reward_visit) {
         return "Concluído com cortesia";
     }
@@ -90,9 +93,13 @@ function createAppointmentItem(appointment, rewardsByCustomer) {
     const customer = document.createElement("strong");
     customer.textContent = appointment.username;
     const model = document.createElement("span");
-    model.textContent = appointmentModelLabels[appointment.model] || "Serviço";
+    model.textContent = appointment.request_type === "whatsapp"
+        ? "Solicitação de agendamento pelo WhatsApp"
+        : appointmentModelLabels[appointment.model] || "Serviço";
     const schedule = document.createElement("span");
-    schedule.textContent = `${formatDate(appointment.appointment_date)} às ${appointment.appointment_time.slice(0, 5)}`;
+    schedule.textContent = appointment.request_type === "whatsapp"
+        ? "Dia e horário a combinar"
+        : `${formatDate(appointment.appointment_date)} às ${appointment.appointment_time.slice(0, 5)}`;
     details.append(customer, model, schedule);
 
     const status = document.createElement("span");
@@ -148,7 +155,9 @@ function createCustomerItem(customer, appointments) {
         const booking = document.createElement("div");
         booking.className = "admin-customer-booking";
         const details = document.createElement("span");
-        details.textContent = `Pedido pelo WhatsApp: ${formatDate(appointment.appointment_date)} às ${appointment.appointment_time.slice(0, 5)} • ${appointmentModelLabels[appointment.model] || "Serviço"}`;
+        details.textContent = appointment.request_type === "whatsapp"
+            ? "Solicitação de agendamento pelo WhatsApp • Dia e horário a combinar"
+            : `Pedido pelo WhatsApp: ${formatDate(appointment.appointment_date)} às ${appointment.appointment_time.slice(0, 5)} • ${appointmentModelLabels[appointment.model] || "Serviço"}`;
         const actions = document.createElement("div");
         actions.className = "admin-actions";
         actions.append(makeAction("Confirmar atendimento e dar ponto", "complete", appointment.id));

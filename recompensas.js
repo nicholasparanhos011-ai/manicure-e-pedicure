@@ -23,6 +23,15 @@ function formatDate(value) {
     }).format(new Date(`${value}T00:00:00.000Z`));
 }
 
+function appointmentStatusLabel(appointment) {
+    if (appointment.request_type === "whatsapp" && appointment.status === "pending") {
+        return "Aguardando combinar horário";
+    }
+    return appointment.is_reward_visit
+        ? "Concluído com cortesia"
+        : statusLabels[appointment.status];
+}
+
 function createAppointmentItem(appointment) {
     const item = document.createElement("li");
     item.className = "appointment-entry";
@@ -30,16 +39,18 @@ function createAppointmentItem(appointment) {
     const details = document.createElement("div");
     details.className = "appointment-entry-details";
     const model = document.createElement("strong");
-    model.textContent = appointmentModelLabels[appointment.model] || "Serviço";
+    model.textContent = appointment.request_type === "whatsapp"
+        ? "Solicitação de agendamento pelo WhatsApp"
+        : appointmentModelLabels[appointment.model] || "Serviço";
     const schedule = document.createElement("span");
-    schedule.textContent = `${formatDate(appointment.appointment_date)} às ${appointment.appointment_time.slice(0, 5)}`;
+    schedule.textContent = appointment.request_type === "whatsapp"
+        ? "Dia e horário a combinar"
+        : `${formatDate(appointment.appointment_date)} às ${appointment.appointment_time.slice(0, 5)}`;
     details.append(model, schedule);
 
     const status = document.createElement("span");
     status.className = `appointment-status status-${appointment.status}`;
-    status.textContent = appointment.is_reward_visit
-        ? "Concluído com cortesia"
-        : statusLabels[appointment.status];
+    status.textContent = appointmentStatusLabel(appointment);
 
     item.append(details, status);
     return item;
