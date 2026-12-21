@@ -71,6 +71,16 @@ function makeAction(label, action, appointmentId, disabled = false) {
     return button;
 }
 
+function makeCustomerPointAction(customerId) {
+    const button = document.createElement("button");
+    button.className = "contact-button";
+    button.type = "button";
+    button.dataset.action = "add-point";
+    button.dataset.customerId = customerId;
+    button.textContent = "Dar 1 ponto manual";
+    return button;
+}
+
 function createAppointmentItem(appointment, rewardsByCustomer) {
     const item = document.createElement("li");
     item.className = "appointment-entry admin-appointment-entry";
@@ -118,13 +128,18 @@ function createCustomerItem(customer, appointments) {
     createdAt.textContent = `Conta criada em ${formatCreatedAt(customer.created_at)}`;
     const points = document.createElement("span");
     const earned = Number(customer.completed_count);
-    points.textContent = `${earned % 10}/10 pontos • ${earned} concluídos`;
+    points.textContent = `${earned % 10}/10 pontos • ${earned} pontos acumulados`;
     const rewards = document.createElement("span");
     const available = Number(customer.rewards_available);
     rewards.textContent = available === 1
         ? "1 cortesia disponível"
         : `${available} cortesias disponíveis`;
     item.append(identity, createdAt, points, rewards);
+
+    const manualActions = document.createElement("div");
+    manualActions.className = "admin-actions";
+    manualActions.append(makeCustomerPointAction(customer.id));
+    item.append(manualActions);
 
     const pendingAppointments = appointments.filter((appointment) =>
         String(appointment.user_id) === String(customer.id) && appointment.status === "pending"
@@ -190,6 +205,7 @@ async function handleAppointmentAction(event) {
 
     const action = button.dataset.action;
     const appointmentId = button.dataset.appointmentId;
+    const manualPoint = action === "add-point";
     const status = action === "cancel" ? "cancelled" : "completed";
     const useReward = action === "complete-reward";
     if (action === "cancel" && !window.confirm("Cancelar este agendamento?")) {
@@ -199,23 +215,32 @@ async function handleAppointmentAction(event) {
     button.disabled = true;
     feedback.textContent = "Salvando...";
     try {
-        const response = await fetch(`/api/admin/appointments/${encodeURIComponent(appointmentId)}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({ status, useReward })
-        });
+        const response = await fetch(
+            manualPoint
+                ? `/api/admin/customers/${encodeURIComponent(button.dataset.customerId)}/points`
+                : `/api/admin/appointments/${encodeURIComponent(appointmentId)}`,
+            {
+                method: manualPoint ? "POST" : "PATCH",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify(manualPoint ? {} : { status, useReward })
+            }
+        );
         const result = await response.json();
         if (!response.ok) {
             throw new Error(result.error || "Não foi possível atualizar o agendamento.");
         }
         const successMessage = result.rewardEarned
-            ? "Atendimento concluído. A cliente ganhou uma cortesia de mão e pé!"
-            : useReward
-                ? "Atendimento concluído e cortesia resgatada."
-                : status === "cancelled"
-                    ? "Agendamento cancelado."
-                    : "Atendimento concluído; um ponto foi registrado.";
+            ? manualPoint
+                ? "Ponto registrado. A cliente ganhou uma cortesia de mão e pé!"
+                : "Atendimento concluído. A cliente ganhou uma cortesia de mão e pé!"
+            : manualPoint
+                ? "Um ponto foi adicionado à conta."
+                : useReward
+                    ? "Atendimento concluído e cortesia resgatada."
+                    : status === "cancelled"
+                        ? "Agendamento cancelado."
+                        : "Atendimento concluído; um ponto foi registrado.";
         const refreshed = await loadAdmin();
         feedback.textContent = refreshed
             ? successMessage

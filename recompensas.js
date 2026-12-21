@@ -48,7 +48,7 @@ function createAppointmentItem(appointment) {
 function render(data) {
     const { points, completedCount, rewardsAvailable } = data.loyalty;
     count.textContent = `${points}/10`;
-    total.textContent = `${completedCount} atendimentos concluídos`;
+    total.textContent = `${completedCount} pontos acumulados`;
     progress.setAttribute("aria-valuenow", String(points));
     progressFill.style.width = `${points * 10}%`;
     available.hidden = rewardsAvailable === 0;
@@ -89,3 +89,9 @@ async function loadRewards() {
 }
 
 loadRewards();
+window.addEventListener("focus", loadRewards);
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        loadRewards();
+    }
+});
