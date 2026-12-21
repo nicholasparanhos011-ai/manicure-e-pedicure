@@ -11,7 +11,6 @@ export const appointmentModelLabels = Object.freeze({
     "pedicure-branco": "Pedicure — esmalte branco suave",
     "manicure-azul-turquesa": "Manicure — esmalte azul turquesa",
     "manicure-rosa-claro": "Manicure — esmalte rosa claro",
-    "cuticula-pes-maos": "Tirar cutícula dos pés e das mãos",
     "mao-e-pe": "Mão e pé",
     outro: "Outro modelo ou serviço"
 });
