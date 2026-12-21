@@ -510,9 +510,8 @@ app.get("/api/admin/appointments", requireApiAdmin, async (_req, res) => {
                     appointments.is_reward_visit, appointments.created_at
              FROM site_appointments AS appointments
              JOIN site_users AS users ON users.id = appointments.user_id
-             WHERE appointments.status <> 'completed'
+             WHERE appointments.status = 'pending'
              ORDER BY
-                CASE appointments.status WHEN 'pending' THEN 0 ELSE 1 END,
                 appointments.appointment_date ASC,
                 appointments.appointment_time ASC,
                 appointments.id ASC`
